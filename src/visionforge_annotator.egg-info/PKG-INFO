@@ -1,0 +1,102 @@
+Metadata-Version: 2.4
+Name: visionforge-annotator
+Version: 0.1.0
+Summary: CPU-friendly image annotation with optional YOLOv3 inference and offline evaluation
+License: MIT License
+        
+        Copyright (c) 2026 VisionForge contributors
+        
+        Permission is hereby granted, free of charge, to any person obtaining a copy
+        of this software and associated documentation files (the "Software"), to deal
+        in the Software without restriction, including without limitation the rights
+        to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+        copies of the Software, and to permit persons to whom the Software is
+        furnished to do so, subject to the following conditions:
+        
+        The above copyright notice and this permission notice shall be included in all
+        copies or substantial portions of the Software.
+        
+        THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+        IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+        FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+        AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+        LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+        OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+        SOFTWARE.
+        
+        
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Requires-Dist: Pillow<12,>=10
+Requires-Dist: numpy<3,>=1.24
+Provides-Extra: detector
+Requires-Dist: opencv-python-headless<5,>=4.8; extra == "detector"
+Dynamic: license-file
+
+# VisionForge
+
+A small, CPU-friendly Python project for labeling objects in an image. It grew from a single-file OpenCV + YOLOv3 image annotation script. Image rendering, detection, geometry, the CLI, and evaluation now have separate responsibilities.
+
+**What it does:** Draws detection boxes and labels; saves a matching JSON file. It can run with supplied detections offline, or detect objects with YOLOv3 and OpenCV. It includes a small evaluation harness for manually labeled data. It does **not** claim to classify scenes: the original ResNet18 code printed `Scene_<ImageNet class id>`, which is not a scene category.
+
+## Quick start (Windows PowerShell)
+
+Python 3.10 or newer is required. Open PowerShell in the extracted `visionforge` directory:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e .
+visionforge annotate examples/sample.png --detections examples/predictions.json --output output/demo.png
+visionforge eval --predictions examples/predictions.json --truth examples/truth.json
+python -m unittest discover -s tests -v
+```
+
+If PowerShell blocks activation, use `.venv\Scripts\python.exe -m pip install -e .` and `.venv\Scripts\visionforge.exe` directly. On macOS/Linux, activate with `source .venv/bin/activate`.
+
+`output/demo.png` and `output/demo.json` will be created. The sample is a **synthetic drawing**, and the JSON boxes were entered manually. This checks the annotation and scoring pipeline; it is not proof of model accuracy.
+
+## Detect objects in your own image
+
+YOLO inference is optional and needs OpenCV and approximately 237 MB of model weights. The model downloads only if you run the explicit download command; it requires internet access and the upstream host to be available.
+
+```powershell
+python -m pip install -e ".[detector]"
+visionforge download-model
+visionforge annotate "C:\path\to\photo.jpg" --output output/photo.png
+```
+
+The defaults are confidence `0.5`, NMS IoU `0.4`, model input size `416` (a multiple of 32), and model directory `models/`. Use `--confidence`, `--nms`, `--size`, and `--model-dir` to change them. Larger input sizes cost more CPU time. You may supply your own matching `yolov3.cfg`, `yolov3.weights`, and `coco.names` in `--model-dir`; do not commit weights to Git. Upstream sources are listed in `src/visionforge/model_files.py`.
+
+## Input and evaluation format
+
+Both prediction and truth JSON are arrays of records like:
+
+```json
+[{"label":"person","confidence":0.9,"box":[12,20,80,120]}]
+```
+
+`box` means `[left, top, width, height]` in **pixels**, not normalized coordinates. Each dimension must be positive. A truth record can use confidence `1.0`. The offline evaluator greedily matches each truth box at most once within the same label, at an IoU threshold of `0.5` by default. It reports TP, FP, FN, micro precision, recall and F1. It does not report mAP, does not span multiple images, and is not a standardized benchmark. For a useful assessment, label real images yourself and keep evaluation examples separate from tuning examples.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/visionforge/cli.py` | CLI and output files |
+| `src/visionforge/detector.py` | Optional OpenCV YOLOv3 inference |
+| `src/visionforge/render.py` | Pillow annotation |
+| `src/visionforge/geometry.py` | Box clipping, IoU and NMS |
+| `src/visionforge/evaluation.py` | Offline scoring harness |
+| `src/visionforge/schema.py` | Validated detection format |
+| `tests/` | Geometry, scoring and CLI tests |
+| `examples/` | Synthetic offline smoke test |
+
+## Limitations
+
+- CPU inference with full YOLOv3 may be slow on a laptop; the offline mode runs without OpenCV or weights.
+- The downloader verifies successful transfer, but the original source did not supply pinned checksums. For security-sensitive use, verify a trusted model checksum independently.
+- For a large collection, write a small loop that invokes the single-image CLI. Batch processing is a genuine future contribution opportunity.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for real improvement areas and the pull request workflow.
+

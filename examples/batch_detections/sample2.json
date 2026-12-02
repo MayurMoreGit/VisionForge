@@ -1,0 +1,4 @@
+[
+  {"label": "red rectangle", "confidence": 0.95, "box": [30, 20, 70, 45]},
+  {"label": "green triangle", "confidence": 0.65, "box": [110, 35, 48, 45]}
+]
