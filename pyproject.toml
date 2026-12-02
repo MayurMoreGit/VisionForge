@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "visionforge-annotator"
+version = "0.1.2"
+description = "CPU-friendly image annotation with optional YOLOv3 inference and offline evaluation"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["Pillow>=10,<12", "numpy>=1.24,<3"]
+
+[project.optional-dependencies]
+detector = ["opencv-python-headless>=4.8,<5"]
+
+[project.scripts]
+visionforge = "visionforge.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
