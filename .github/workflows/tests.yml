@@ -1,0 +1,22 @@
+name: Offline checks
+on:
+  push:
+  pull_request:
+jobs:
+  unit-and-smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -e .
+      - run: python -m unittest discover -s tests -v
+      - run: python -m visionforge annotate examples/sample.png --detections examples/predictions.json --output output/demo.png
+      - run: python -m visionforge eval --predictions examples/predictions.json --truth examples/truth.json
+      - run: python -m visionforge check-image examples/sample.png --detections examples/predictions.json --truth examples/truth.json
+      - run: python -m visionforge batch examples --detections-dir examples/batch_detections --output-dir output/batch
+      - run: python -m visionforge eval-dataset --predictions examples/dataset_predictions.json --truth examples/dataset_truth.json --csv-out output/eval.csv
