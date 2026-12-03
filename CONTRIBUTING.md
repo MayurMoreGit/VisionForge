@@ -9,14 +9,17 @@ python -m pip install -e .
 python -m unittest discover -s tests -v
 python -m visionforge annotate examples/sample.png --detections examples/predictions.json --output output/demo.png
 python -m visionforge eval --predictions examples/predictions.json --truth examples/truth.json
+python -m visionforge check-image examples/sample.png --detections examples/predictions.json --truth examples/truth.json
+python -m visionforge batch examples --detections-dir examples/batch_detections --output-dir output/batch
+python -m visionforge eval-dataset --predictions examples/dataset_predictions.json --truth examples/dataset_truth.json
 ```
 
 For YOLO changes also install `pip install -e '.[detector]'` and test with your own model files. Automated CI runs only the offline checks because GitHub Actions should not download large weights.
 
 ## Useful, honest issue ideas
 
-- Add batch processing with per-image error reporting and tests for corrupt files.
-- Add class-wise precision and recall and multi-image evaluation without calling the result mAP.
+- Add recursive batch processing with collision-safe output names and progress reporting.
+- Add precision-recall curves or a rigorously defined mAP metric across a manually labeled dataset.
 - Add a smaller optional model backend for practical CPU inference, with a documented license and measured performance.
 - Improve detection boxes and label placement at the edges of small images.
 - Add pinned, verified checksums for each upstream model artifact after confirming their provenance.

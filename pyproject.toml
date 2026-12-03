@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "visionforge-annotator"
-version = "0.1.2"
+version = "0.2.0"
 description = "CPU-friendly image annotation with optional YOLOv3 inference and offline evaluation"
 readme = "README.md"
 requires-python = ">=3.10"
