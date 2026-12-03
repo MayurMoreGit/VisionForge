@@ -1,4 +1,0 @@
-[
-  {"label": "blue square", "confidence": 0.98, "box": [30, 24, 55, 52]},
-  {"label": "orange circle", "confidence": 0.93, "box": [120, 38, 55, 55]}
-]
