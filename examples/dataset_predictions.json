@@ -1,0 +1,10 @@
+{
+  "sample.png": [
+    {"label": "blue square", "confidence": 0.98, "box": [30, 24, 55, 52]},
+    {"label": "orange circle", "confidence": 0.93, "box": [120, 38, 55, 55]}
+  ],
+  "sample2.png": [
+    {"label": "red rectangle", "confidence": 0.95, "box": [30, 20, 70, 45]},
+    {"label": "green triangle", "confidence": 0.65, "box": [110, 35, 48, 45]}
+  ]
+}
